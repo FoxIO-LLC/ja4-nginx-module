@@ -31,6 +31,7 @@
 # TESTs 27-28 cap extension counts above 99 (curlu --utls-ext-append).
 # TESTs 29-31 put NUL bytes in the first ALPN name.
 # TESTs 32-33 are described above.
+# TEST 34 exercises signature scheme filtering (curlu --utls-sigalg-append).
 #
 # Run:
 #   export TEST_NGINX_BINARY=/path/to/nginx
@@ -834,5 +835,26 @@ ja4=t12i1508h1_073e58a039a6_e70312a1ce2c
 ja4h=ge11nn02enus_09e340ee0db0_000000000000_000000000000
 ja4h_string=ge11nn02enus_Host,Accept-Language__
 ja4l=0_0_64
+--- no_error_log
+[error]
+
+
+
+=== TEST 34: grease_signature_algorithms_are_excluded
+# Append GREASE values, two GREASE lookalikes and a duplicate 0401.
+# The retained schemes must stay in offered order.
+--- skip_eval: 3: `curl --help 2>&1` !~ /--utls-sigalg-append\b/
+--- config
+    location /t {
+        default_type text/plain;
+        return 200 "ja4=$http_ssl_ja4\nja4_string=$http_ssl_ja4_string\n";
+    }
+--- curl_protocol: https
+--- curl_options: --utls-hello HelloFirefox_55 --utls-sigalg-append 0x0a0a --utls-sigalg-append 0x0afa --utls-sigalg-append 0x2a2a --utls-sigalg-append 0x0401 --utls-sigalg-append 0xfa0a --utls-sigalg-append 0xfafa
+--- request
+GET /t
+--- response_body
+ja4=t12i1508h2_073e58a039a6_af3aba0648e6
+ja4_string=t12i1508h2_000a,002f,0033,0035,0039,c009,c00a,c013,c014,c02b,c02c,c02f,c030,cca8,cca9_0005,000a,000b,000d,0017,0023,ff01_0403,0503,0603,0804,0805,0806,0401,0501,0601,0203,0201,0afa,0401,fa0a
 --- no_error_log
 [error]
