@@ -843,7 +843,6 @@ ja4l=0_0_64
 === TEST 34: grease_signature_algorithms_are_excluded
 # Append GREASE values, two GREASE lookalikes and a duplicate 0401.
 # The retained schemes must stay in offered order.
---- skip_eval: 3: `curl --help 2>&1` !~ /--utls-sigalg-append\b/
 --- config
     location /t {
         default_type text/plain;
