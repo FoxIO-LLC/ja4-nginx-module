@@ -1,5 +1,5 @@
 # vi:filetype=perl
-# JA4T goldens via curlu --ja4t (https://github.com/lynch1981/curlu),
+# JA4T goldens via curlu --ja4t (https://github.com/realLeiMeng/curlu),
 # plus IPv6 SYN coverage through an nginx proxy hop.
 # The IPv6 case uses the default Test::Nginx IPv4 socket client, then nginx
 # connects to ::1. Requires IPv6 loopback; the kernel JA4T is not pinned.
@@ -10,7 +10,7 @@
 # argument, so `--ja4t fp` never matches the curlu wrapper's --ja4t check.
 # The curlu `curl` wrapper needs root, ip, and nft.
 #
-#   git clone https://github.com/lynch1981/curlu.git && (cd curlu && ./build.sh)
+#   git clone https://github.com/realLeiMeng/curlu.git && (cd curlu && ./build.sh)
 #   sudo -E env \
 #       PATH="/path/to/curlu:$PATH" \
 #       PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}" \
