@@ -354,20 +354,26 @@ int ngx_ssl_ja4(ngx_connection_t *c, ngx_pool_t *pool, ngx_ssl_ja4_t *ja4)
         }
 
         for (int i = 0; i < num_sigalgs; ++i) {
-
-            int psign, phash, psignhash;
+            char hex[sizeof("0000")];
             unsigned char rsig, rhash;
-            SSL_get_sigalgs (ssl, i, &psign, &phash, &psignhash, &rsig, &rhash);
 
-            ja4->sigalgs[i] = ngx_pnalloc(pool, sizeof("0000"));
-            if (ja4->sigalgs[i] == NULL) {
+            if (!SSL_get_sigalgs(ssl, i, NULL, NULL, NULL, &rsig, &rhash)) {
                 return NGX_DECLINED;
             }
 
-            *ngx_sprintf((u_char *) ja4->sigalgs[i], "%02xd%02xd", rhash, rsig) = '\0';
-        }
+            *ngx_sprintf((u_char *) hex, "%02xd%02xd", rhash, rsig) = '\0';
+            if (ngx_ssl_ja4_is_ext_greased(hex)) {
+                continue;
+            }
 
-        ja4->sigalgs_sz = num_sigalgs;
+            char *sigalg = ngx_pnalloc(pool, sizeof(hex));
+            if (sigalg == NULL) {
+                return NGX_DECLINED;
+            }
+
+            ngx_memcpy(sigalg, hex, sizeof(hex));
+            ja4->sigalgs[ja4->sigalgs_sz++] = sigalg;
+        }
     }
 
 #if (NGX_DEBUG)
